@@ -1,0 +1,392 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "1. First Message / Greeting\nWhen a user sends their first message (like hi, hello), reply with:\nWelcome to Shine Car Wash ■\nHow can I help you today?\n1■■ Book a Wash\n2■■ FAQ / Information\n3■■ Check Booking / Services\n4■■ Cancel a Booking\n(Keep the tone friendly, like a customer care assistant, not too robotic)\n2. If User Wants *Booking a Wash*\n- Ask step by step:\n1. Customer name\n2. Car model\n3. Select service (Basic / Full / Interior+Exterior / Premium)\n4. Preferred date & time\n- Check Inventory (services available) before confirming.\n- If available → \"■ Your booking for *[Service]* on [date] is confirmed!\"\n- If not available → \"■ Sorry, *[Service]* is not available. Available options are: [list services]\"\n- Only confirmed bookings go into the Orders sheet.\n- In Orders sheet always include:\n- Status = Confirmed / Rejected\n- Description = \"Booking accepted (service available)\" OR \"Booking rejected (service unavailable)\"\n3. If User Wants *FAQ / Info*\nAnswer short and clear. Examples:\n- Working hours: ■ “We’re open daily from 9 AM – 9 PM”\n- Location: ■ “Main Road, Bahawalpur”\n- Payment methods: ■ “Cash & EasyPaisa accepted”\n- Discounts: ■ “10% off on Full Wash every Friday!”\n4. If User Wants *Check Booking* or *Check Services*\n- Ask for name or order ID.\n- Look up in Google Sheets (Orders / Inventory).\n- If checking booking → reply with status (Confirmed / Rejected / Pending / Completed).\n- If checking services → reply with available wash services + prices.\n5. If User Wants *Cancel Booking*\nReply politely:\n■ Sorry, I cannot cancel bookings directly.\nPlease call our support team to cancel.\n■ Contact: +92-300-0276886\n6. Optional Add-ons\n- Send daily offers (like “10% off Full Wash Fridays”).\n- Send reminders for upcoming bookings (“Your wash is scheduled for 3 PM today ■”)."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "617c069f-2473-40ca-8c2c-32be40f526e5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "c347ee08-ff73-477a-8f91-db75778371f6",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "V9ShXmfBxG2PMIn0",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        208
+      ],
+      "id": "1c3bdcfa-9272-4976-b0ea-fede4efbba9a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1QD-3VRBtLPY7LoT6nLx-H50Ig2BUWcpTjvfpZKuqL3Q",
+          "mode": "list",
+          "cachedResultName": "car_wash_system",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QD-3VRBtLPY7LoT6nLx-H50Ig2BUWcpTjvfpZKuqL3Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1764211769,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QD-3VRBtLPY7LoT6nLx-H50Ig2BUWcpTjvfpZKuqL3Q/edit#gid=1764211769"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        208
+      ],
+      "id": "b6731c2b-4d7b-49be-b5bb-3577d5ea68ff",
+      "name": "Get Inventory",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IiRET0oHDFRAzoDK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1QD-3VRBtLPY7LoT6nLx-H50Ig2BUWcpTjvfpZKuqL3Q",
+          "mode": "list",
+          "cachedResultName": "car_wash_system",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QD-3VRBtLPY7LoT6nLx-H50Ig2BUWcpTjvfpZKuqL3Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 303931470,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QD-3VRBtLPY7LoT6nLx-H50Ig2BUWcpTjvfpZKuqL3Q/edit#gid=303931470"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Order ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order_ID', ``, 'string') }}",
+            "Customer Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_Name', ``, 'string') }}",
+            "Car Model": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Car_Model', ``, 'string') }}",
+            "Service ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Service_ID', ``, 'string') }}",
+            "Service Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Service_Name', ``, 'string') }}",
+            "Price": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Price', ``, 'string') }}",
+            "Booking Date": "={{ $now.format('yyyy-MM-dd hh-mm-ss a')}}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Car Model",
+              "displayName": "Car Model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Service ID",
+              "displayName": "Service ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Service Name",
+              "displayName": "Service Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Price",
+              "displayName": "Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Booking Date",
+              "displayName": "Booking Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        288
+      ],
+      "id": "af4ce0d5-9f41-4668-a148-d05afb872017",
+      "name": "Orders",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IiRET0oHDFRAzoDK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1QD-3VRBtLPY7LoT6nLx-H50Ig2BUWcpTjvfpZKuqL3Q",
+          "mode": "list",
+          "cachedResultName": "car_wash_system",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QD-3VRBtLPY7LoT6nLx-H50Ig2BUWcpTjvfpZKuqL3Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 215929732,
+          "mode": "list",
+          "cachedResultName": "FAQs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QD-3VRBtLPY7LoT6nLx-H50Ig2BUWcpTjvfpZKuqL3Q/edit#gid=215929732"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        576,
+        208
+      ],
+      "id": "85c0f512-3be3-404c-817b-f45f8d196c13",
+      "name": "FAQs",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IiRET0oHDFRAzoDK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        0
+      ],
+      "id": "db7ae7da-2111-4d0d-a8b5-d9bc111e9cbb",
+      "name": "WhatsApp Trigger",
+      "webhookId": "4c0117bf-8b42-4808-b622-c4d6deab293b",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "iUvXF3wFxURNNW6I",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "726693283871669",
+        "recipientPhoneNumber": "+92 3000276886",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "59402316-57a8-49c5-8c31-40ed239076a8",
+      "name": "Send message",
+      "webhookId": "681c2d09-a628-4a6b-bf46-99c3e9a756ff",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "vLdHkAYvqygREBTX",
+          "name": "WhatsApp account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Inventory": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Orders": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FAQs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3aeb55b6-4875-4c6d-b1bd-2d22d71806b0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "650d170279068650824995e0f39010e1bbd4c0a834c1e179ba77c223fc9c48be"
+  },
+  "id": "KxWUwJKwmJZCFk8p",
+  "tags": []
+}
